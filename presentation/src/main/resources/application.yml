@@ -36,7 +36,7 @@ app:
   jwt:
     secret: ${JWT_SECRET:default-secret-for-local-development-only}
     expiration: ${JWT_EXPIRATION:3600000} # 1시간
-  
+
   external-api:
     solved-ac:
       base-url: ${SOLVED_AC_BASE_URL:https://solved.ac/api/v3}
@@ -44,6 +44,10 @@ app:
     openai:
       api-key: ${OPENAI_API_KEY:}
       model: ${OPENAI_MODEL:gpt-4}
+
+  dev:
+    enabled: ${DEV_ENABLED:true}  # 개발 기능 활성화
+    init-test-data: ${INIT_TEST_DATA:true}  # 테스트 데이터 자동 생성
 
 # 로깅 설정
 logging:

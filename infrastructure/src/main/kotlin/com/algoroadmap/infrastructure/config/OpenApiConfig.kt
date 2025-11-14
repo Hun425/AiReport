@@ -47,6 +47,14 @@ class OpenApiConfig {
                             .name("accessToken")
                             .description("JWT 토큰을 쿠키로 전송")
                     )
+                    .addSecuritySchemes(
+                        "bearerAuth",
+                        SecurityScheme()
+                            .type(SecurityScheme.Type.HTTP)
+                            .scheme("bearer")
+                            .bearerFormat("JWT")
+                            .description("JWT Bearer Token for API testing")
+                    )
             )
             .addSecurityItem(
                 SecurityRequirement()
