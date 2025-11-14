@@ -1,4 +1,4 @@
-package com.algoroadmap.presentation.controller
+package com.algoroadmap.infrastructure.controller
 
 import com.algoroadmap.domain.service.TokenService
 import com.algoroadmap.infrastructure.persistence.UserJpaRepository
@@ -43,11 +43,11 @@ class DevController(
             **주의:** 이 API는 개발/테스트 환경에서만 사용 가능합니다.
         """
     )
-    @ApiResponses([
+    @ApiResponses(
         ApiResponse(responseCode = "200", description = "토큰 생성 성공"),
         ApiResponse(responseCode = "404", description = "사용자를 찾을 수 없음"),
         ApiResponse(responseCode = "500", description = "토큰 생성 실패")
-    ])
+    )
     fun generateTestToken(
         @Parameter(description = "사용자 ID (기본값: 1)", example = "1")
         @RequestParam(defaultValue = "1") userId: Long,
@@ -76,9 +76,9 @@ class DevController(
         summary = "테스트용 사용자 목록 조회",
         description = "현재 등록된 테스트 사용자들의 목록을 조회합니다."
     )
-    @ApiResponses([
+    @ApiResponses(
         ApiResponse(responseCode = "200", description = "사용자 목록 조회 성공")
-    ])
+    )
     fun getTestUsers(): TestUsersResponse {
         val users = userRepository.findAll().map { user ->
             TestUserInfo(
@@ -104,10 +104,10 @@ class DevController(
         summary = "특정 사용자의 JWT 토큰 생성",
         description = "특정 사용자 ID로 JWT 토큰을 생성합니다. 해당 사용자가 존재하지 않으면 오류를 반환합니다."
     )
-    @ApiResponses([
+    @ApiResponses(
         ApiResponse(responseCode = "200", description = "토큰 생성 성공"),
         ApiResponse(responseCode = "404", description = "사용자를 찾을 수 없음")
-    ])
+    )
     fun generateTokenForUser(
         @Parameter(description = "사용자 ID", example = "1")
         @PathVariable userId: Long

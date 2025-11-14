@@ -56,7 +56,6 @@ class TestDataInitializer(
     private fun createTestUsers() {
         val testUsers = listOf(
             createTestUser(
-                id = 1L,
                 email = "test1@example.com",
                 handle = "test_user_1",
                 googleId = "test_google_id_1",
@@ -66,7 +65,6 @@ class TestDataInitializer(
                 plan = SubscriptionPlan.FREE
             ),
             createTestUser(
-                id = 2L,
                 email = "test2@example.com",
                 handle = "test_user_2",
                 googleId = "test_google_id_2",
@@ -76,7 +74,6 @@ class TestDataInitializer(
                 plan = SubscriptionPlan.PREMIUM
             ),
             createTestUser(
-                id = 3L,
                 email = "premium@example.com",
                 handle = "premium_user",
                 googleId = "test_google_id_3",
@@ -86,7 +83,6 @@ class TestDataInitializer(
                 plan = SubscriptionPlan.PREMIUM
             ),
             createTestUser(
-                id = 4L,
                 email = "newbie@example.com",
                 handle = "newbie_user",
                 googleId = "test_google_id_4",
@@ -98,7 +94,8 @@ class TestDataInitializer(
         )
 
         testUsers.forEach { user ->
-            if (!userRepository.existsById(user.id)) {
+            // Handle로 중복 체크 (unique constraint)
+            if (!userRepository.existsBySolvedAcHandle(user.solvedAcHandle?.value ?: "")) {
                 userRepository.save(user)
                 logger.info("👤 테스트 사용자 생성: ${user.email?.value} (${user.solvedAcHandle?.value})")
             }
@@ -106,7 +103,6 @@ class TestDataInitializer(
     }
 
     private fun createTestUser(
-        id: Long,
         email: String,
         handle: String,
         googleId: String,
@@ -116,7 +112,6 @@ class TestDataInitializer(
         plan: SubscriptionPlan
     ): User {
         return User(
-            id = id,
             googleId = googleId,
             email = Email(email),
             solvedAcHandle = SolvedAcHandle(handle),
@@ -169,8 +164,9 @@ class TestDataInitializer(
     }
 
     private fun createUserSolvedProblems() {
-        val user1 = userRepository.findById(1L).orElse(null) ?: return
-        val user2 = userRepository.findById(2L).orElse(null) ?: return
+        // Handle로 사용자 찾기
+        val user1 = userRepository.findBySolvedAcHandle("test_user_1") ?: return
+        val user2 = userRepository.findBySolvedAcHandle("test_user_2") ?: return
 
         // 기존 문제들에 대한 풀이 기록
         val problemIds = listOf(1000L, 2748L, 1463L, 9999L, 9998L)
@@ -178,8 +174,8 @@ class TestDataInitializer(
         problemIds.forEach { problemId ->
             val problem = problemRepository.findById(problemId).orElse(null)
             if (problem != null) {
-                // user1의 풀이 기록
-                if (!user1.hasSolvedProblem(problemId)) {
+                // user1의 풀이 기록 (Repository로 중복 체크)
+                if (userSolvedProblemRepository.findByUserIdAndProblemId(user1.id, problemId) == null) {
                     val solvedProblem1 = UserSolvedProblem(
                         user = user1,
                         problem = problem,
@@ -188,8 +184,8 @@ class TestDataInitializer(
                     userSolvedProblemRepository.save(solvedProblem1)
                 }
 
-                // user2의 풀이 기록 (50% 확률)
-                if (!user2.hasSolvedProblem(problemId) && Math.random() > 0.5) {
+                // user2의 풀이 기록 (50% 확률, Repository로 중복 체크)
+                if (userSolvedProblemRepository.findByUserIdAndProblemId(user2.id, problemId) == null && Math.random() > 0.5) {
                     val solvedProblem2 = UserSolvedProblem(
                         user = user2,
                         problem = problem,
